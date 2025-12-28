@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Monkey Jump 3D Ultimate</title>
+<style>
+*{box-sizing:border-box;user-select:none;margin:0;padding:0;}
+body{height:100vh;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle at top,#8fd3f4,#84fab0);font-family:Arial,sans-serif;perspective:1200px;}
+#menu{background:rgba(0,0,0,.8);color:white;padding:30px;border-radius:20px;text-align:center;width:400px;box-shadow:0 20px 40px rgba(0,0,0,.4);}
+#menu h1{margin-top:0;}
+#menu label{display:block;margin:10px 0;font-size:14px;}
+#menu input[type=range]{width:100%;}
+#menu button{margin-top:12px;padding:10px 20px;border:none;border-radius:12px;background:#ff9800;color:white;cursor:pointer;}
+#menu button:hover{background:#fb8c00;}
+#game{position:relative;width:900px;height:360px;display:none;overflow:hidden;border-radius:24px;background:linear-gradient(#7ed957,#4caf50);box-shadow:0 30px 60px rgba(0,0,0,.35);transform-style:preserve-3d;}
+#parallax{position:absolute;inset:0;background:linear-gradient(#81ecec,#55efc4);transform:translateZ(-150px) scale(1.3);}
+#ground{position:absolute;bottom:0;height:70px;width:100%;background:linear-gradient(#5d4037,#3e2723);}
+#monkey{position:absolute;left:120px;bottom:70px;font-size:60px;transform-style:preserve-3d;}
+#shadow{position:absolute;left:125px;bottom:70px;width:50px;height:12px;background:rgba(0,0,0,.35);border-radius:50%;filter:blur(6px);transition:.2s;}
+#obstacle{position:absolute;bottom:70px;right:-50px;width:28px;height:45px;background:linear-gradient(#ff7675,#d63031);border-radius:6px;}
+#ui{position:absolute;top:12px;left:12px;color:white;font-size:16px;}
+#gameOver{position:absolute;inset:0;background:rgba(0,0,0,.85);display:flex;justify-content:center;align-items:center;flex-direction:column;color:white;font-size:26px;}
+#gameOver button{margin-top:12px;padding:10px 18px;border:none;border-radius:12px;background:#ff9800;cursor:pointer;}
+#gameOver button:hover{background:#fb8c00;}
+</style>
+</head>
+<body>
+
+<div id="menu">
+<h1>🐒 Monkey Jump 3D</h1>
+<p>اقفز وتفادى الحواجز وحصل على أعلى نتيجة!</p>
+<label>⬆ قوة القفز:<input type="range" id="jumpPower" min="14" max="22" value="18"></label>
+<button id="startBtn">▶ بدء اللعبة</button>
+</div>
+
+<div id="game">
+<div id="parallax"></div>
+<div id="shadow"></div>
+<div id="monkey">🐒</div>
+<div id="obstacle"></div>
+<div id="ground"></div>
+<div id="ui">النقاط: <span id="score">0</span></div>
+<div id="gameOver">
+<p>💥 خسرت!</p>
+<button onclick="restart()">إعادة اللعبة</button>
+</div>
+</div>
+
+<script>
+const menu=document.getElementById("menu");
+const startBtn=document.getElementById("startBtn");
+const game=document.getElementById("game");
+const monkey=document.getElementById("monkey");
+const shadow=document.getElementById("shadow");
+const obstacle=document.getElementById("obstacle");
+const scoreEl=document.getElementById("score");
+const gameOver=document.getElementById("gameOver");
+const jumpPowerInput=document.getElementById("jumpPower");
+
+let gravity=0.7,velocityY=0,isJumping=false,score=0,obstacleX=900,speed=6,animationId;
+
+startBtn.onclick=()=>{menu.style.display="none";game.style.display="block";score=0;scoreEl.textContent=score;obstacleX=900;speed=6;requestAnimationFrame(gameLoop);};
+
+document.addEventListener("keydown",e=>{if(e.code==="Space")jump();});
+game.addEventListener("click",jump);
+
+function jump(){if(isJumping)return;velocityY=jumpPowerInput.value;isJumping=true;}
+
+function gameLoop(){
+velocityY-=gravity;
+let bottom=parseFloat(getComputedStyle(monkey).bottom);
+bottom+=velocityY;
+if(bottom<=70){bottom=70;velocityY=0;isJumping=false;}
+monkey.style.bottom=bottom+"px";
+let scale=1-(bottom-70)/200;
+shadow.style.transform=`scale(${scale})`;
+shadow.style.opacity=scale;
+obstacleX-=speed;
+if(obstacleX<-60){obstacleX=900;score++;scoreEl.textContent=score;speed+=0.15;}
+obstacle.style.right=obstacleX+"px";
+const m=monkey.getBoundingClientRect();
+const o=obstacle.getBoundingClientRect();
+if(m.right>o.left && m.left<o.right && m.bottom>o.top+10){endGame();return;}
+animationId=requestAnimationFrame(gameLoop);
+}
+
+function endGame(){gameOver.style.display="flex";cancelAnimationFrame(animationId);}
+function restart(){obstacleX=900;speed=6;score=0;scoreEl.textContent=score;gameOver.style.display="none";requestAnimationFrame(gameLoop);}
+</script>
+
+</body>
+</html>
